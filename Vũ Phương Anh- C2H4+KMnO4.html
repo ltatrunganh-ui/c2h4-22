@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm C2H4 + KMnO4</title>
+    <!-- Thư viện React & ReactDOM (UMD) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel để biên dịch JSX ngay trên trình duyệt -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes bubbleUp {
+            0% { transform: translateY(0); opacity: 0.8; }
+            100% { transform: translateY(-160px); opacity: 0; }
+        }
+        .animate-bubble-up {
+            animation: bubbleUp 1.5s linear forwards;
+        }
+        body {
+            background-color: #f3f4f6;
+            margin: 0;
+            font-family: sans-serif;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const ExperimentStatus = {
+            IDLE: 'IDLE',
+            RUNNING: 'RUNNING',
+            COMPLETED: 'COMPLETED'
+        };
+
+        const TestTube = ({ progress, isBubbling }) => {
+            const [bubbles, setBubbles] = useState([]);
+
+            useEffect(() => {
+                if (isBubbling && progress < 1) {
+                    const interval = setInterval(() => {
+                        setBubbles(prev => [
+                            ...prev.slice(-15),
+                            { id: Date.now(), x: 45 + Math.random() * 10, delay: Math.random() * 0.5 }
+                        ]);
+                    }, 150);
+                    return () => clearInterval(interval);
+                } else {
+                    setBubbles([]);
+                }
+            }, [isBubbling, progress]);
+
+            const liquidColor = useMemo(() => {
+                const r = Math.round(128 + (245 - 128) * progress);
+                const g = Math.round(0 + (245 - 0) * progress);
+                const b = Math.round(128 + (220 - 128) * progress);
+                return `rgb(${r}, ${g}, ${b})`;
+            }, [progress]);
+
+            const precipitateOpacity = progress * 0.8;
+
+            return (
+                <div className="relative w-48 h-80 flex justify-center items-end">
+                    <div className="absolute bottom-0 w-64 h-8 bg-amber-800 rounded-t-lg shadow-md border-b-4 border-amber-950" />
+                    <div className="absolute bottom-0 left-8 w-4 h-64 bg-amber-700 shadow-inner" />
+                    <div className="absolute bottom-0 right-8 w-4 h-64 bg-amber-700 shadow-inner" />
+                    <div className="absolute bottom-60 w-64 h-4 bg-amber-800 rounded shadow-md" />
+
+                    <svg width="80" height="260" viewBox="0 0 100 300" className="relative z-10 drop-shadow-xl">
+                        <path
+                            d="M 20 10 L 20 280 Q 20 300 50 300 Q 80 300 80 280 L 80 10"
+                            fill="rgba(255, 255, 255, 0.15)"
+                            stroke="rgba(255, 255, 255, 0.4)"
+                            strokeWidth="2"
+                        />
+                        <path
+                            d="M 22 100 L 22 280 Q 22 298 50 298 Q 78 298 78 280 L 78 100 Z"
+                            fill={liquidColor}
+                            style={{ transition: 'fill 0.5s linear' }}
+                        />
+                        <path
+                            d="M 50 -50 L 50 260"
+                            fill="none"
+                            stroke="rgba(200, 200, 200, 0.6)"
+                            strokeWidth="4"
+                            strokeLinecap="round"
+                        />
+                        <circle cx="50" cy="260" r="3" fill="rgba(200, 200, 200, 0.8)" />
+                        {bubbles.map(b => (
+                            <circle
+                                key={b.id}
+                                cx={b.x}
+                                cy="260"
+                                r="2.5"
+                                fill="rgba(255,255,255,0.6)"
+                                className="animate-bubble-up"
+                                style={{ animationDelay: `${b.delay}s` }}
+                            />
+                        ))}
+                        <g opacity={precipitateOpacity}>
+                            {[...Array(12)].map((_, i) => (
+                                <circle
+                                    key={i}
+                                    cx={35 + (i * 3) % 40}
+                                    cy={275 + (i * 7) % 20}
+                                    r={1.5}
+                                    fill="#5D4037"
+                                />
+                            ))}
+                        </g>
+                    </svg>
+                </div>
+            );
+        };
+
+        const InfoPanel = () => {
+            return (
+                <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 h-full">
+                    <h2 className="text-2xl font-bold text-indigo-800 mb-4">Lý thuyết Thí nghiệm</h2>
+                    <div className="space-y-4 text-gray-700">
+                        <section>
+                            <h3 className="font-semibold text-lg text-indigo-600">Phản ứng Hóa học:</h3>
+                            <div className="bg-indigo-50 p-4 rounded-md font-mono text-sm overflow-x-auto border-l-4 border-indigo-400 my-2 leading-relaxed">
+                                <div className="whitespace-nowrap">
+                                    3C₂H₄ <span className="text-blue-600">(khí)</span> + 2KMnO₄ <span className="text-purple-600">(lỏng - tím)</span> + 4H₂O →
+                                </div>
+                                <div className="whitespace-nowrap mt-2">
+                                    3C₂H₄(OH)₂ <span className="text-gray-500">(lỏng - không màu)</span> + 2MnO₂↓ <span className="text-amber-800">(kết tủa nâu)</span> + 2KOH
+                                </div>
+                            </div>
+                        </section>
+                        <section>
+                            <h3 className="font-semibold text-lg text-indigo-600">Hiện tượng quan sát:</h3>
+                            <p className="text-sm">
+                                Khi dẫn khí etilen vào dung dịch thuốc tím (màu tím), ta thấy dung dịch 
+                                <span className="font-bold text-purple-600"> mất màu dần </span> 
+                                và xuất hiện <span className="font-bold text-amber-800"> kết tủa nâu đen </span> 
+                                lắng xuống đáy ống nghiệm.
+                            </p>
+                        </section>
+                        <section>
+                            <h3 className="font-semibold text-lg text-indigo-600">Ứng dụng:</h3>
+                            <p className="text-sm italic">
+                                Dùng để nhận biết liên kết đôi trong phân tử hiđrocacbon như anken.
+                            </p>
+                        </section>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [status, setStatus] = useState(ExperimentStatus.IDLE);
+            const [progress, setProgress] = useState(0);
+            const [isBubbling, setIsBubbling] = useState(false);
+
+            useEffect(() => {
+                let interval;
+                if (status === ExperimentStatus.RUNNING) {
+                    setIsBubbling(true);
+                    interval = setInterval(() => {
+                        setProgress(prev => {
+                            if (prev >= 1) {
+                                setStatus(ExperimentStatus.COMPLETED);
+                                setIsBubbling(false);
+                                return 1;
+                            }
+                            return prev + 0.005;
+                        });
+                    }, 50);
+                } else {
+                    setIsBubbling(false);
+                }
+                return () => clearInterval(interval);
+            }, [status]);
+
+            return (
+                <div className="min-h-screen p-4 md:p-8">
+                    <header className="max-w-6xl mx-auto mb-8 text-center">
+                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-800 tracking-tight">
+                            Mô phỏng: <span className="text-indigo-600">Etilen (C₂H₄) + KMnO₄</span>
+                        </h1>
+                        <p className="text-gray-500 mt-2">Dẫn khí Etilen làm mất màu thuốc tím</p>
+                    </header>
+
+                    <main className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                        <div className="lg:col-span-2 bg-white rounded-2xl shadow-2xl p-8 relative flex flex-col items-center justify-center border border-gray-100 min-h-[500px]">
+                            <div className="mb-4 text-center">
+                                <span className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest ${
+                                    status === ExperimentStatus.RUNNING ? 'bg-red-100 text-red-600 animate-pulse' : 
+                                    status === ExperimentStatus.COMPLETED ? 'bg-green-100 text-green-600' : 
+                                    'bg-gray-100 text-gray-500'
+                                }`}>
+                                    {status === ExperimentStatus.RUNNING ? 'Đang phản ứng...' : 
+                                     status === ExperimentStatus.COMPLETED ? 'Phản ứng hoàn tất' : 'Sẵn sàng'}
+                                </span>
+                            </div>
+
+                            <TestTube progress={progress} isBubbling={isBubbling} />
+
+                            <div className="mt-12 flex gap-4">
+                                {status !== ExperimentStatus.RUNNING ? (
+                                    <button
+                                        onClick={() => { if(status === ExperimentStatus.COMPLETED) setProgress(0); setStatus(ExperimentStatus.RUNNING); }}
+                                        className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2"
+                                    >
+                                        {status === ExperimentStatus.COMPLETED ? 'Làm lại' : 'Bắt đầu thổi khí C₂H₄'}
+                                    </button>
+                                ) : (
+                                    <button
+                                        onClick={() => setStatus(ExperimentStatus.IDLE)}
+                                        className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-bold shadow-lg transition-all active:scale-95"
+                                    >
+                                        Tạm dừng
+                                    </button>
+                                )}
+                                <button
+                                    onClick={() => { setStatus(ExperimentStatus.IDLE); setProgress(0); setIsBubbling(false); }}
+                                    className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-8 py-3 rounded-full font-bold transition-all active:scale-95"
+                                >
+                                    Đặt lại
+                                </button>
+                            </div>
+
+                            <div className="absolute top-1/2 right-4 text-xs text-gray-400 font-mono hidden md:block text-right">
+                                <p className="border-r-2 border-indigo-200 pr-2 mb-2">Dung dịch KMnO₄ (Tím)</p>
+                                <p className="border-r-2 border-indigo-200 pr-2">Ống dẫn khí C₂H₄</p>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-1">
+                            <InfoPanel />
+                        </div>
+                    </main>
+
+                    <footer className="max-w-6xl mx-auto mt-12 text-center text-gray-400 text-sm">
+                        <p>&copy; 2024 Lab Simulator - Educational Content</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
